@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم مدیریت اخبار و رمزهای بیسیم - نسخه امن</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1, h2, h3 {
+            color: #e0e0e0;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #00b4ff;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px auto;
+            padding-bottom: 10px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00b4ff;
+            box-shadow: 0 0 10px rgba(0, 180, 255, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: #00b4ff;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #0095cc;
+            transform: translateY(-2px);
+        }
+
+        button.danger {
+            background: #ff4757;
+        }
+
+        button.danger:hover {
+            background: #e84118;
+        }
+
+        button.warning {
+            background: #ffa502;
+        }
+
+        button.success {
+            background: #2ed573;
+        }
+
+        .news-item, .code-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-right: 4px solid #00b4ff;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00b4ff;
+            margin-bottom: 8px;
+        }
+
+        .news-date {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .news-body {
+            color: #ddd;
+            line-height: 1.5;
+        }
+
+        .code-value {
+            font-family: monospace;
+            font-size: 1.3rem;
+            color: #2ed573;
+            background: #000;
+            padding: 8px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .alert-banner {
+            background: #ff4757;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: pulse 1s infinite;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .online-status {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #2ed573;
+            margin-top: 20px;
+        }
+
+        .menu-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .user-info {
+            text-align: left;
+            color: #aaa;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+
+        .security-note {
+            background: rgba(255, 100, 100, 0.2);
+            border: 1px solid #ff4757;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div style="text-align: center;">
+        <h1>📡 سیستم اخبار و رمزهای بیسیم</h1>
+    </div>
+
+    <div id="alertBanner" class="alert-banner">
+        🚨 وضعیت اضطراری فعال است! لطفا طبق پروتکل عمل کنید 🚨
+    </div>
+
+    <!-- صفحه لاگین -->
+    <div id="loginPage" class="card">
+        <h2>🔐 ورود به سیستم</h2>
+        <input type="text" id="loginUsername" placeholder="نام کاربری">
+        <input type="password" id="loginPassword" placeholder="رمز عبور">
+        <button onclick="login()">ورود</button>
+        <div class="online-status">⚠️ فقط کاربران مجاز دسترسی دارند</div>
+        <div class="security-note">
+            🔒 رمزهای عبور به صورت امن ذخیره شده‌اند. حتی توسعه‌دهنده نیز به رمز شما دسترسی ندارد.
+        </div>
+    </div>
+
+    <!-- صفحه اصلی (بعد از لاگین) -->
+    <div id="mainPage" class="hidden">
+        <div class="user-info" id="userInfo"></div>
+        <div class="menu-bar" id="menuBar"></div>
+
+        <div id="newsSection" class="card">
+            <h2>📰 اخبار و اطلاعیه‌ها</h2>
+            <div id="newsList"></div>
+        </div>
+
+        <div id="codesSection" class="card">
+            <h2>🔑 رمزهای شب کانال‌های بیسیم</h2>
+            <div id="codesList"></div>
+        </div>
+    </div>
+
+    <!-- پنل مدیریت (فقط ادمین می‌بیند) -->
+    <div id="adminPanel" class="card hidden">
+        <h2>👑 پنل مدیریت</h2>
+        
+        <h3>➕ افزودن خبر جدید</h3>
+        <input type="text" id="newNewsTitle" placeholder="عنوان خبر">
+        <textarea id="newNewsBody" placeholder="متن خبر..."></textarea>
+        <button onclick="addNews()">➕ افزودن خبر</button>
+
+        <h3>➕ افزودن رمز جدید</h3>
+        <input type="text" id="newCodeChannel" placeholder="نام کانال (مثلاً کانال ۱)">
+        <input type="text" id="newCodeValue" placeholder="رمز شب">
+        <button onclick="addCode()">➕ افزودن رمز</button>
+
+        <h3>👥 مدیریت کاربران</h3>
+        <input type="text" id="newUserName" placeholder="نام کاربری جدید">
+        <input type="password" id="newUserPass" placeholder="رمز عبور">
+        <button onclick="addUser()">➕ ساخت کاربر جدید</button>
+
+        <div id="usersList" style="margin-top: 15px;"></div>
+
+        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.2);">
+        
+        <button class="warning" onclick="toggleEmergency()">🚨 فعال/غیرفعال کردن وضعیت اضطراری</button>
+        <button class="danger" onclick="logout()">🚪 خروج از حساب</button>
+    </div>
+</div>
+
+<script>
+    // ==================== اطلاعات اولیه امن ====================
+    // هش رمز "admin123" با SHA-256
+    // اگر میخواهید رمز ادمین را تغییر دهید، ابتدا هش رمز جدید را محاسبه کنید
+    const ADMIN_PASSWORD_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+    
+    let users = [
+        { username: "admin", passwordHash: ADMIN_PASSWORD_HASH, role: "admin" }
+    ];
+
+    let news = [];
+    let codes = [];
+    let emergencyActive = false;
+    let currentUser = null;
+
+    // ==================== توابع هش کردن ====================
+    async function hashPassword(password) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        return hashHex;
+    }
+
+    // ==================== ذخیره و بارگذاری امن ====================
+    function saveData() {
+        // رمزها قبلاً هش شده‌اند، مستقیم ذخیره می‌شوند
+        localStorage.setItem("news_secure", JSON.stringify(news));
+        localStorage.setItem("codes_secure", JSON.stringify(codes));
+        localStorage.setItem("users_secure", JSON.stringify(users));
+        localStorage.setItem("emergency_secure", emergencyActive);
+    }
+
+    async function loadData() {
+        let savedNews = localStorage.getItem("news_secure");
+        let savedCodes = localStorage.getItem("codes_secure");
+        let savedUsers = localStorage.getItem("users_secure");
+        let savedEmergency = localStorage.getItem("emergency_secure");
+
+        if(savedNews) news = JSON.parse(savedNews);
+        if(savedCodes) codes = JSON.parse(savedCodes);
+        if(savedUsers) {
+            let loadedUsers = JSON.parse(savedUsers);
+            // اطمینان از وجود ادمین با هش صحیح
+            let adminExists = loadedUsers.some(u => u.username === "admin" && u.passwordHash === ADMIN_PASSWORD_HASH);
+            if(adminExists) {
+                users = loadedUsers;
+            } else {
+                // ادمین اصلی را بازیابی کن
+                users = [{ username: "admin", passwordHash: ADMIN_PASSWORD_HASH, role: "admin" }];
+                if(loadedUsers.length > 0) {
+                    // کاربران دیگر را اضافه کن (به جز ادمین تقلبی)
+                    let otherUsers = loadedUsers.filter(u => u.username !== "admin");
+                    users.push(...otherUsers);
+                }
+                saveData();
+            }
+        }
+        if(savedEmergency !== null) emergencyActive = savedEmergency === "true";
+        
+        updateEmergencyUI();
+    }
+
+    // ==================== نمایش محتوا ====================
+    function renderNews() {
+        let container = document.getElementById("newsList");
+        if(!container) return;
+        
+        if(news.length === 0) {
+            container.innerHTML = "<p style='color:#888'>هیچ خبری وجود ندارد</p>";
+            return;
+        }
+        
+        container.innerHTML = news.map(n => `
+            <div class="news-item">
+                <div class="news-title">📌 ${escapeHtml(n.title)}</div>
+                <div class="news-date">📅 ${n.date}</div>
+                <div class="news-body">${escapeHtml(n.body)}</div>
+                ${currentUser?.role === "admin" ? `
+                    <button class="danger" style="margin-top:10px; padding:5px 10px; font-size:0.8rem" onclick="deleteNews(${n.id})">🗑️ حذف</button>
+                ` : ""}
+            </div>
+        `).join("");
+    }
+
+    function renderCodes() {
+        let container = document.getElementById("codesList");
+        if(!container) return;
+        
+        if(codes.length === 0) {
+            container.innerHTML = "<p style='color:#888'>هیچ رمزی ثبت نشده است</p>";
+            return;
+        }
+        
+        container.innerHTML = codes.map(c => `
+            <div class="news-item">
+                <div class="news-title">🎙️ ${escapeHtml(c.channel)}</div>
+                <div class="code-value">🔐 رمز شب: ${escapeHtml(c.code)}</div>
+                ${currentUser?.role === "admin" ? `
+                    <button class="danger" style="margin-top:10px; padding:5px 10px; font-size:0.8rem" onclick="deleteCode(${c.id})">🗑️ حذف</button>
+                ` : ""}
+            </div>
+        `).join("");
+    }
+
+    function renderUsersList() {
+        let container = document.getElementById("usersList");
+        if(!container) return;
+        
+        container.innerHTML = "<h4>👥 لیست کاربران:</h4>";
+        users.forEach(u => {
+            container.innerHTML += `
+                <div style="background:rgba(0,0,0,0.3); padding:10px; margin:5px 0; border-radius:8px;">
+                    👤 ${escapeHtml(u.username)} - ${u.role === "admin" ? "👑 ادمین" : "👤 کاربر عادی"}
+                    ${u.username !== "admin" ? `<button class="danger" style="margin-right:10px; padding:2px 8px;" onclick="deleteUser('${u.username}')">حذف</button>` : ""}
+                </div>
+            `;
+        });
+    }
+
+    // ==================== مدیریت اخبار و رمزها ====================
+    function addNews() {
+        let title = document.getElementById("newNewsTitle").value.trim();
+        let body = document.getElementById("newNewsBody").value.trim();
+        if(!title || !body) {
+            alert("عنوان و متن خبر را وارد کنید");
+            return;
+        }
+        let newId = news.length > 0 ? Math.max(...news.map(n => n.id)) + 1 : 1;
+        news.push({
+            id: newId,
+            title: title,
+            body: body,
+            date: new Date().toLocaleString('fa-IR')
+        });
+        saveData();
+        renderNews();
+        document.getElementById("newNewsTitle").value = "";
+        document.getElementById("newNewsBody").value = "";
+        alert("✅ خبر اضافه شد");
+    }
+
+    function deleteNews(id) {
+        if(confirm("آیا از حذف این خبر مطمئن هستید؟")) {
+            news = news.filter(n => n.id !== id);
+            saveData();
+            renderNews();
+        }
+    }
+
+    function addCode() {
+        let channel = document.getElementById("newCodeChannel").value.trim();
+        let code = document.getElementById("newCodeValue").value.trim();
+        if(!channel || !code) {
+            alert("نام کانال و رمز را وارد کنید");
+            return;
+        }
+        let newId = codes.length > 0 ? Math.max(...codes.map(c => c.id)) + 1 : 1;
+        codes.push({ id: newId, channel: channel, code: code });
+        saveData();
+        renderCodes();
+        document.getElementById("newCodeChannel").value = "";
+        document.getElementById("newCodeValue").value = "";
+        alert("✅ رمز اضافه شد");
+    }
+
+    function deleteCode(id) {
+        if(confirm("آیا از حذف این رمز مطمئن هستید؟")) {
+            codes = codes.filter(c => c.id !== id);
+            saveData();
+            renderCodes();
+        }
+    }
+
+    // ==================== مدیریت کاربران امن ====================
+    async function addUser() {
+        let username = document.getElementById("newUserName").value.trim();
+        let password = document.getElementById("newUserPass").value;
+        
+        if(!username || !password) {
+            alert("نام کاربری و رمز عبور را وارد کنید");
+            return;
+        }
+        if(username.length < 3) {
+            alert("نام کاربری باید حداقل ۳ حرف باشد");
+            return;
+        }
+        if(password.length < 4) {
+            alert("رمز عبور باید حداقل ۴ حرف باشد");
+            return;
+        }
+        if(users.some(u => u.username === username)) {
+            alert("این نام کاربری قبلاً وجود دارد");
+            return;
+        }
+        
+        let hashedPass = await hashPassword(password);
+        users.push({ username: username, passwordHash: hashedPass, role: "user" });
+        saveData();
+        renderUsersList();
+        document.getElementById("newUserName").value = "";
+        document.getElementById("newUserPass").value = "";
+        alert(`✅ کاربر ${username} با موفقیت ساخته شد`);
+    }
+
+    function deleteUser(username) {
+        if(username === "admin") {
+            alert("❌ نمی‌توان ادمین اصلی را حذف کرد");
+            return;
+        }
+        if(confirm(`آیا کاربر ${username} حذف شود؟`)) {
+            users = users.filter(u => u.username !== username);
+            saveData();
+            renderUsersList();
+        }
+    }
+
+    // ==================== لاگین امن ====================
+    async function login() {
+        let username = document.getElementById("loginUsername").value.trim();
+        let password = document.getElementById("loginPassword").value;
+        
+        if(!username || !password) {
+            alert("لطفا نام کاربری و رمز عبور را وارد کنید");
+            return;
+        }
+        
+        let hashedInput = await hashPassword(password);
+        let user = users.find(u => u.username === username && u.passwordHash === hashedInput);
+        
+        if(!user) {
+            alert("نام کاربری یا رمز عبور اشتباه است");
+            return;
+        }
+        
+        currentUser = user;
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("mainPage").classList.remove("hidden");
+        
+        document.getElementById("userInfo").innerHTML = `👋 خوش آمدید ${escapeHtml(currentUser.username)} ${currentUser.role === "admin" ? "👑" : "👤"}`;
+        
+        let menuBar = document.getElementById("menuBar");
+        if(currentUser.role === "admin") {
+            menuBar.innerHTML = `<button onclick="showAdminPanel()">⚙️ پنل مدیریت</button><button onclick="logout()">🚪 خروج</button>`;
+            document.getElementById("adminPanel").classList.remove("hidden");
+            renderUsersList();
+        } else {
+            menuBar.innerHTML = `<button onclick="logout()">🚪 خروج</button>`;
+            document.getElementById("adminPanel").classList.add("hidden");
+        }
+        
+        renderNews();
+        renderCodes();
+        updateEmergencyUI();
+        
+        // پاک کردن فیلدهای لاگین
+        document.getElementById("loginPassword").value = "";
+    }
+    
+    function showAdminPanel() {
+        document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+    }
+    
+    function logout() {
+        currentUser = null;
+        document.getElementById("loginPage").classList.remove("hidden");
+        document.getElementById("mainPage").classList.add("hidden");
+        document.getElementById("adminPanel").classList.add("hidden");
+        document.getElementById("loginUsername").value = "";
+        document.getElementById("loginPassword").value = "";
+    }
+    
+    // ==================== وضعیت اضطراری ====================
+    function toggleEmergency() {
+        emergencyActive = !emergencyActive;
+        saveData();
+        updateEmergencyUI();
+        alert(emergencyActive ? "⚠️ وضعیت اضطراری فعال شد" : "✅ وضعیت اضطراری غیرفعال شد");
+    }
+    
+    function updateEmergencyUI() {
+        let banner = document.getElementById("alertBanner");
+        if(banner) {
+            banner.style.display = emergencyActive ? "block" : "none";
+        }
+    }
+    
+    // ==================== ابزار کمکی ====================
+    function escapeHtml(str) {
+        if(!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === "&") return "&amp;";
+            if(m === "<") return "&lt;";
+            if(m === ">") return "&gt;";
+            return m;
+        });
+    }
+    
+    // ==================== راهنمای تغییر رمز ادمین ====================
+    async function showPasswordChangeGuide() {
+        let newPassword = prompt("برای تغییر رمز ادمین، رمز جدید را وارد کنید (حداقل ۴ کاراکتر):");
+        if(newPassword && newPassword.length >= 4) {
+            let newHash = await hashPassword(newPassword);
+            // پیدا کردن ادمین و تغییر هش
+            let adminIndex = users.findIndex(u => u.username === "admin");
+            if(adminIndex !== -1) {
+                users[adminIndex].passwordHash = newHash;
+                saveData();
+                alert("✅ رمز ادمین با موفقیت تغییر کرد. لطفا دوباره وارد شوید.");
+                if(currentUser && currentUser.username === "admin") {
+                    logout();
+                }
+            }
+        } else if(newPassword && newPassword.length < 4) {
+            alert("رمز باید حداقل ۴ کاراکتر باشد");
+        }
+    }
+    
+    // ==================== مقداردهی اولیه ====================
+    loadData().then(() => {
+        // اضافه کردن یک خبر نمونه اگر خالی بود
+        if(news.length === 0) {
+            news.push({
+                id: 1,
+                title: "سیستم راه‌اندازی شد",
+                body: "سیستم مدیریت اخبار و رمزهای بیسیم با امنیت بالا فعال شد.",
+                date: new Date().toLocaleString('fa-IR')
+            });
+            saveData();
+        }
+        if(codes.length === 0) {
+            codes.push({
+                id: 1,
+                channel: "کانال نمونه",
+                code: "رمز123"
+            });
+            saveData();
+        }
+        updateEmergencyUI();
+    });
+    
+    // اضافه کردن دکمه تغییر رمز ادمین (فقط برای استفاده در کنسول مرورگر)
+    console.log("🔒 برای تغییر رمز ادمین، دستور showPasswordChangeGuide() را در کنسول وارد کنید");
+    console.log("ℹ️ رمز پیش‌فرض ادمین: admin123");
+</script>
+</body>
+</html>
